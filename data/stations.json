@@ -1,0 +1,234 @@
+[
+  {
+    "slug": "upper-changi-road-north",
+    "name": "Upper Changi Road North",
+    "town_center": "Changi Meteorological Station",
+    "region": "East",
+    "latitude": 1.36777,
+    "longitude": 103.982262
+  },
+  {
+    "slug": "woodlands-street-13",
+    "name": "Woodlands Street 13",
+    "town_center": "Woodlands Stadium",
+    "region": "North",
+    "latitude": 1.433789,
+    "longitude": 103.780731
+  },
+  {
+    "slug": "old-choa-chu-kang-road",
+    "name": "Old Choa Chu Kang Road",
+    "town_center": "Old Choa Chu Kang Road",
+    "region": "West",
+    "latitude": 1.372566,
+    "longitude": 103.724358
+  },
+  {
+    "slug": "stadium-road",
+    "name": "Stadium Road",
+    "town_center": "Kallang Practice Track",
+    "region": "Central",
+    "latitude": 1.305738,
+    "longitude": 103.878174
+  },
+  {
+    "slug": "bishan-street",
+    "name": "Bishan Street",
+    "town_center": "Bishan Stadium",
+    "region": "Central",
+    "latitude": 1.354825,
+    "longitude": 103.852219
+  },
+  {
+    "slug": "bedok-north-street-2",
+    "name": "Bedok North Street 2",
+    "town_center": "Bedok Stadium",
+    "region": "East",
+    "latitude": 1.325746,
+    "longitude": 103.939691
+  },
+  {
+    "slug": "hougang-stadium",
+    "name": "Hougang Stadium",
+    "town_center": "Hougang Stadium",
+    "region": "North-East",
+    "latitude": 1.36833,
+    "longitude": 103.88611
+  },
+  {
+    "slug": "jurong-west-street-93",
+    "name": "Jurong West Street 93",
+    "town_center": "Jurong West Stadium",
+    "region": "West",
+    "latitude": 1.337859,
+    "longitude": 103.695383
+  },
+  {
+    "slug": "cathay-green",
+    "name": "Cathay Green",
+    "town_center": "Cathay Green",
+    "region": "Central",
+    "latitude": 1.29829165,
+    "longitude": 103.84786601
+  },
+  {
+    "slug": "mandai-wildlife-reserve",
+    "name": "Mandai Wildlife Reserve",
+    "town_center": "Mandai Wildlife Reserve",
+    "region": "North",
+    "latitude": 1.4084245,
+    "longitude": 103.7808629
+  },
+  {
+    "slug": "sakra-road",
+    "name": "Sakra Road",
+    "town_center": "Sakra Road (Jurong Island)",
+    "region": "West",
+    "latitude": 1.2571,
+    "longitude": 103.698
+  },
+  {
+    "slug": "stirling-road",
+    "name": "Stirling Road",
+    "town_center": "Stirling Road",
+    "region": "Central",
+    "latitude": 1.29702179,
+    "longitude": 103.80346961
+  },
+  {
+    "slug": "tuas-terminal-gateway",
+    "name": "Tuas Terminal Gateway",
+    "town_center": "Tuas Terminal Gateway",
+    "region": "West",
+    "latitude": 1.263757,
+    "longitude": 103.616417
+  },
+  {
+    "slug": "choa-chu-kang-stadium",
+    "name": "Choa Chu Kang Stadium",
+    "town_center": "Choa Chu Kang Stadium",
+    "region": "West",
+    "latitude": 1.390524,
+    "longitude": 103.749664
+  },
+  {
+    "slug": "yio-chu-kang-stadium",
+    "name": "Yio Chu Kang Stadium",
+    "town_center": "Yio Chu Kang Stadium",
+    "region": "North-East",
+    "latitude": 1.382564,
+    "longitude": 103.84619
+  },
+  {
+    "slug": "sentosa-palawan-green",
+    "name": "Sentosa Palawan Green",
+    "town_center": "Palawan Green (Sentosa)",
+    "region": "Central",
+    "latitude": 1.24950363476734,
+    "longitude": 103.819177652546
+  },
+  {
+    "slug": "punggol-north",
+    "name": "Punggol North",
+    "town_center": "Punggol North",
+    "region": "North-East",
+    "latitude": 1.41046864267577,
+    "longitude": 103.904965342662
+  },
+  {
+    "slug": "upper-pickering-street",
+    "name": "Upper Pickering Street",
+    "town_center": "Hong Lim Park",
+    "region": "Central",
+    "latitude": 1.286011,
+    "longitude": 103.846988
+  },
+  {
+    "slug": "macritchie-reservoir",
+    "name": "MacRitchie Reservoir",
+    "town_center": "MacRitchie Reservoir",
+    "region": "Central",
+    "latitude": 1.3418179,
+    "longitude": 103.833913
+  },
+  {
+    "slug": "marina-barrage",
+    "name": "Marina Barrage",
+    "town_center": "Marina Barrage",
+    "region": "Central",
+    "latitude": 1.280001,
+    "longitude": 103.8697302
+  },
+  {
+    "slug": "pasir-ris-walk",
+    "name": "Pasir Ris Walk",
+    "town_center": "Pasir Ris Walk",
+    "region": "East",
+    "latitude": 1.3715018,
+    "longitude": 103.9642012
+  },
+  {
+    "slug": "tampines-walk",
+    "name": "Tampines Walk",
+    "town_center": "Tampines Central Park",
+    "region": "East",
+    "latitude": 1.353834,
+    "longitude": 103.938823
+  },
+  {
+    "slug": "evans-road",
+    "name": "Evans Road",
+    "town_center": "MOE (Evans) Stadium",
+    "region": "Central",
+    "latitude": 1.321182,
+    "longitude": 103.819737
+  },
+  {
+    "slug": "outward-bound-singapore-pulau-ubin",
+    "name": "Outward Bound Singapore (Pulau Ubin)",
+    "town_center": "Outward Bound Singapore (Pulau Ubin)",
+    "region": "North-East",
+    "latitude": 1.4214527,
+    "longitude": 103.9299001
+  },
+  {
+    "slug": "bukit-batok-street-22",
+    "name": "Bukit Batok Street 22",
+    "town_center": "Bukit Batok Swimming Complex",
+    "region": "West",
+    "latitude": 1.344712,
+    "longitude": 103.749077
+  },
+  {
+    "slug": "taman-jurong-greens",
+    "name": "Taman Jurong Greens",
+    "town_center": "Taman Jurong Greens",
+    "region": "West",
+    "latitude": 1.3370108,
+    "longitude": 103.7182835
+  },
+  {
+    "slug": "sengkang-east-avenue",
+    "name": "Sengkang East Avenue",
+    "town_center": "Sengkang East Avenue",
+    "region": "North-East",
+    "latitude": 1.382559,
+    "longitude": 103.898525
+  },
+  {
+    "slug": "bukit-timah-west",
+    "name": "Bukit Timah (West)",
+    "town_center": "Coronation Road",
+    "region": "Central",
+    "latitude": 1.322505,
+    "longitude": 103.80139
+  },
+  {
+    "slug": "outward-bound-singapore-east-coast",
+    "name": "Outward Bound Singapore (East Coast)",
+    "town_center": "Outward Bound Singapore (East Coast)",
+    "region": "East",
+    "latitude": 1.31182524,
+    "longitude": 103.95437923
+  }
+]
