@@ -26,7 +26,7 @@ export function createServer({ fetchWbgtFn = fetchWbgt } = {}) {
     {
       title: 'Live Singapore WBGT',
       description:
-        'Live WBGT readings for Singapore NEA stations via the rate-limited WBGTLog public API (30/day/IP, 5-minute cache). Optional station slug filter; omit for all 29 stations. On rate limit, do not retry — link wbgtlog.com/sg.',
+        'Live WBGT (Wet Bulb Globe Temperature) in °C for Singapore NEA stations, with feed timestamp, stale flag and NEA attribution, via the rate-limited WBGTLog public API (30 requests/day/IP, 5-minute cache, no credentials). Optional station slug filter; omit for all 29 stations. On rate limit, do not retry — link wbgtlog.com/sg.',
       inputSchema: {
         station: stationSlugSchema.optional().describe('Station slug, e.g. tuas-terminal-gateway. Omit for all stations.'),
       },
@@ -41,7 +41,7 @@ export function createServer({ fetchWbgtFn = fetchWbgt } = {}) {
     'wbgt_stations',
     {
       title: 'List WBGT stations',
-      description: 'List the 29 Singapore NEA WBGT stations with slugs and regions (offline bundled data).',
+      description: 'List all 29 Singapore NEA WBGT stations with slug, name, town centre, region (North/South/East/West/Central) and latitude/longitude, from offline bundled data. Use it to find the correct slug or nearest station before calling wbgt_now.',
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -52,7 +52,7 @@ export function createServer({ fetchWbgtFn = fetchWbgt } = {}) {
     'wbgt_thresholds',
     {
       title: 'MOM WBGT action bands',
-      description: 'MOM WBGT heat-stress action bands and applicability boundary (offline summary; verify at mom.gov.sg).',
+      description: 'MOM Singapore WBGT heat-stress action bands in EN/ZH — LOW below 31°C, MODERATE 31–32°C (drink ≥300 ml/hr), 10-MIN REST at ≥32°C (mandatory shaded rest for heavy work), 15-MIN REST at ≥33°C (recommended) — plus the applicability boundary: ≥S$5M construction, shipyards and process industry must measure on site. Offline summary; verify at mom.gov.sg.',
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
