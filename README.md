@@ -1,4 +1,4 @@
-# sg-wbgt-cli
+# sg-wbgt-mcp
 
 Singapore WBGT (Wet Bulb Globe Temperature) live readings and MOM
 heat-stress action bands, for outdoor workplaces. Bilingual data
@@ -17,27 +17,35 @@ Live queries go only through the rate-limited WBGTLog public API
 5-minute local cache, 10s timeout, response size cap, no
 credentials). There is no direct NEA bypass. When the limit is
 reached, do not retry — use
-https://wbgtlog.com/sg?src=github-cli-1.0.0 or the Telegram bot
+https://wbgtlog.com/sg?utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp or the Telegram bot
 https://t.me/wbgtlog_bot for alerts.
 
 ## CLI
 
 ```sh
-npx @wbgtlog/sg-wbgt-cli now                 # all 29 stations
-npx @wbgtlog/sg-wbgt-cli now tuas-terminal-gateway
-npx @wbgtlog/sg-wbgt-cli stations            # offline station list
-npx @wbgtlog/sg-wbgt-cli thresholds          # offline MOM bands
+npx -p @wbgtlog/sg-wbgt-mcp sg-wbgt now                 # all 29 stations
+npx -p @wbgtlog/sg-wbgt-mcp sg-wbgt now tuas-terminal-gateway
+npx -p @wbgtlog/sg-wbgt-mcp sg-wbgt stations            # offline station list
+npx -p @wbgtlog/sg-wbgt-mcp sg-wbgt thresholds          # offline MOM bands
 ```
 
 ## MCP server
 
 ```json
-{ "mcpServers": { "sg-wbgt": { "command": "npx", "args": ["-y", "-p", "@wbgtlog/sg-wbgt-cli", "sg-wbgt-mcp"] } } }
+{ "mcpServers": { "sg-wbgt": { "command": "npx", "args": ["-y", "-p", "@wbgtlog/sg-wbgt-mcp", "sg-wbgt-mcp"] } } }
 ```
 
-Tools: `wbgt_now` (live, optional validated station slug),
-`wbgt_stations` (offline), `wbgt_thresholds` (offline). All tools
+Tools: `get_live_wbgt` (live, optional validated station slug),
+`list_wbgt_stations` (offline), `get_mom_wbgt_thresholds` (offline). All tools
 are read-only.
+
+Remote MCP (no install, Streamable HTTP, stateless, read-only, no
+auth): `https://wbgtlog.com/mcp` — same tools and data; `get_live_wbgt`
+shares the public API limit (30 requests/day/IP).
+
+```json
+{ "mcpServers": { "sg-wbgt": { "url": "https://wbgtlog.com/mcp" } } }
+```
 
 ## Agent Skill
 
@@ -50,7 +58,7 @@ Workplaces permitted to reference the nearest NEA station may use
 these readings. Construction sites ≥S$5M, shipyards and the process
 industry must measure WBGT on site with a calibrated meter;
 WBGTLog is a supplementary reference only for them. Free templates
-and audit reports: https://wbgtlog.com/sg/templates?src=github-cli-1.0.0
+and audit reports: https://wbgtlog.com/sg/templates?utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp
 
 ## Development
 

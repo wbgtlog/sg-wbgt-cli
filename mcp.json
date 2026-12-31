@@ -7,7 +7,7 @@
       "args": [
         "-y",
         "-p",
-        "@wbgtlog/sg-wbgt-cli",
+        "@wbgtlog/sg-wbgt-mcp",
         "sg-wbgt-mcp"
       ]
     }

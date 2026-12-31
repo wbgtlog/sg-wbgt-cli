@@ -5,7 +5,7 @@
   "description": "Singapore WBGT live readings and MOM heat-stress action bands via the rate-limited WBGTLog public API. Agent Skill + MCP server + CLI.",
   "author": { "name": "WBGTLog", "email": "hello@wbgtlog.com", "url": "https://wbgtlog.com/sg" },
   "homepage": "https://wbgtlog.com/sg",
-  "repository": "https://github.com/wbgtlog/sg-wbgt-cli",
+  "repository": "https://github.com/wbgtlog/sg-wbgt-mcp",
   "license": "MIT",
   "keywords": ["wbgt", "singapore", "heat-stress", "mom", "mcp", "agent-skills"]
 }

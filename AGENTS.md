@@ -10,3 +10,7 @@
   data.gov.sg (Singapore Open Data Licence v1.0).
 - ≥S$5M construction, shipyards, process industry: on-site meter
   required; this tool is supplementary only.
+- Site links in README/SKILL carry UTM attribution
+  (`utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp`);
+  legacy `?src=github-*` must not ship (site counts UTM as the
+  `github-mcp` channel). Enforced by test/attribution.test.mjs.
