@@ -1,0 +1,13 @@
+{
+  "name": "@wbgtlog/sg-wbgt-cli",
+  "version": "0.1.0",
+  "description": "Singapore WBGT live readings and MOM heat-stress thresholds via the WBGTLog public API. CLI + MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "sg-wbgt": "src/cli.mjs", "sg-wbgt-mcp": "src/mcp.mjs" },
+  "files": ["src", "data", "README.md", "AGENTS.md", "SKILL.md", "LICENSE"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "keywords": ["wbgt", "singapore", "heat-stress", "mom", "mcp"],
+  "homepage": "https://wbgtlog.com/sg"
+}
