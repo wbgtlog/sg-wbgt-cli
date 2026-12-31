@@ -1,0 +1,10 @@
+# Brand banned words for WBGTLog public copy, one per line.
+# Competitor names and internal mechanism terms must not appear in
+# shipped markdown. Lines starting with # are comments.
+neaweather
+oriyent
+heatsafe
+archive age
+collection interval
+15-minute
+15 minutes
