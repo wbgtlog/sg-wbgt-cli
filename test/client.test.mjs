@@ -4,7 +4,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 process.env.WBGTLOG_CACHE_FILE = path.join(os.tmpdir(), `sg-wbgt-test-${process.pid}.json`);
-const { fetchWbgt } = await import('../src/client.mjs');
+const { fetchWbgt, MAX_RESPONSE_BYTES } = await import('../src/client.mjs');
+
+const okBody = { feed_ts: '2026-12-31T09:00:00+08:00', stale: false, attribution: 'NEA', stations: [] };
+const jsonRes = (body, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  headers: { get: () => 'application/json' },
+  text: async () => JSON.stringify(body),
+});
 
 test('stations + thresholds offline data', () => {
   const stations = JSON.parse(fs.readFileSync(new URL('../data/stations.json', import.meta.url), 'utf8'));
@@ -16,17 +24,55 @@ test('stations + thresholds offline data', () => {
 
 test('live fetch uses WBGTLog API only and caches', async () => {
   let calls = 0;
-  const fetchFn = async url => {
+  const fetchFn = async (url, opts) => {
     calls++;
-    assert.match(url, /^https:\/\/wbgtlog\.com\/api\/public\/wbgt/);
-    return { ok: true, status: 200, json: async () => ({ stations: [] }) };
+    assert.match(url, /^https:\/\/wbgtlog\.com\/api\/public\/wbgt$/);
+    assert.ok(opts.signal, 'timeout signal passed');
+    assert.equal(opts.redirect, 'error');
+    return jsonRes(okBody);
   };
   await fetchWbgt(undefined, { fetchFn, nowMs: 1000 });
   await fetchWbgt(undefined, { fetchFn, nowMs: 2000 });
   assert.equal(calls, 1);
 });
 
-test('429 guides to site/bot', async () => {
-  const fetchFn = async () => ({ ok: false, status: 429, json: async () => ({ error: 'rate_limited' }) });
-  await assert.rejects(fetchWbgt('x', { fetchFn, nowMs: 10_000_000 }), /wbgtlog\.com\/sg.*t\.me\/wbgtlog_bot/s);
+test('429 guides to site/bot, no retry', async () => {
+  let calls = 0;
+  const fetchFn = async () => { calls++; return jsonRes({ error: 'rate_limited' }, 429); };
+  await assert.rejects(fetchWbgt('tuas', { fetchFn, nowMs: 10_000_000 }), /wbgtlog\.com\/sg.*t\.me\/wbgtlog_bot/s);
+  assert.equal(calls, 1);
+});
+
+test('invalid station slug rejected before fetch', async () => {
+  let calls = 0;
+  const fetchFn = async () => { calls++; return jsonRes(okBody); };
+  for (const bad of ['../etc', 'Tuas Terminal', 'a b', '-x', 'x'.repeat(81), '']) {
+    await assert.rejects(fetchWbgt(bad, { fetchFn, nowMs: 20_000_000 }));
+  }
+  assert.equal(calls, 0);
+});
+
+test('oversized response rejected', async () => {
+  const fetchFn = async () => ({
+    ok: true, status: 200,
+    headers: { get: () => 'application/json' },
+    text: async () => 'x'.repeat(MAX_RESPONSE_BYTES + 1),
+  });
+  await assert.rejects(fetchWbgt('bedok', { fetchFn, nowMs: 30_000_000 }), /size cap/);
+});
+
+test('non-JSON and malformed payload rejected', async () => {
+  const html = async () => ({
+    ok: true, status: 200,
+    headers: { get: () => 'text/html' },
+    text: async () => '<html></html>',
+  });
+  await assert.rejects(fetchWbgt('bishan', { fetchFn: html, nowMs: 40_000_000 }), /non-JSON/);
+  const bad = async () => jsonRes({ stations: 'nope' });
+  await assert.rejects(fetchWbgt('hougang', { fetchFn: bad, nowMs: 50_000_000 }));
+});
+
+test('timeout surfaces as clear error', async () => {
+  const fetchFn = async () => { const e = new Error('timed out'); e.name = 'TimeoutError'; throw e; };
+  await assert.rejects(fetchWbgt('woodlands', { fetchFn, nowMs: 60_000_000 }), /timed out/);
 });
