@@ -1,68 +1,59 @@
 #!/usr/bin/env node
-// MCP server (stdio) built on the official Model Context Protocol
-// TypeScript SDK. Tools: wbgt_now (live via the rate-limited
-// WBGTLog public API), wbgt_stations / wbgt_thresholds (offline).
-// No credentials, no direct NEA access.
+// MCP server (stdio), official SDK. Same tools/data as remote
+// https://wbgtlog.com/mcp. Live via rate-limited public API only.
 import fs from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { fetchWbgt, stationSlugSchema, VERSION } from './client.mjs';
+import { fetchWbgt, VERSION } from './client.mjs';
 
 const stations = JSON.parse(fs.readFileSync(new URL('../data/stations.json', import.meta.url), 'utf8'));
 const thresholds = JSON.parse(fs.readFileSync(new URL('../data/thresholds.json', import.meta.url), 'utf8'));
+export const STATION_SLUGS = ["upper-changi-road-north", "woodlands-street-13", "old-choa-chu-kang-road", "stadium-road", "bishan-street", "bedok-north-street-2", "hougang-stadium", "jurong-west-street-93", "cathay-green", "mandai-wildlife-reserve", "sakra-road", "stirling-road", "tuas-terminal-gateway", "choa-chu-kang-stadium", "yio-chu-kang-stadium", "sentosa-palawan-green", "punggol-north", "upper-pickering-street", "macritchie-reservoir", "marina-barrage", "pasir-ris-walk", "tampines-walk", "evans-road", "outward-bound-singapore-pulau-ubin", "bukit-batok-street-22", "taman-jurong-greens", "sengkang-east-avenue", "bukit-timah-west", "outward-bound-singapore-east-coast"];
+const ANNOT = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+const ok = (value) => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }], structuredContent: value });
+const fail = (e) => ({ content: [{ type: 'text', text: String(e?.message || e).slice(0, 500) }], isError: true });
 
-const text = (value) => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] });
-const errorText = (e) => ({
-  content: [{ type: 'text', text: String(e?.message || e).slice(0, 500) }],
-  isError: true,
-});
-
+const liveOutput = {
+  feed_ts: z.string(), stale: z.boolean().optional(), attribution: z.string().optional(),
+  stations: z.array(z.looseObject({ slug: z.string(), name: z.string(), wbgt_c: z.number().nullable() })).max(29),
+};
 export function createServer({ fetchWbgtFn = fetchWbgt } = {}) {
-  const server = new McpServer({ name: 'sg-wbgt', version: VERSION });
-
-  server.registerTool(
-    'wbgt_now',
-    {
-      title: 'Live Singapore WBGT',
-      description:
-        'Live WBGT (Wet Bulb Globe Temperature) in °C for Singapore NEA stations, with feed timestamp, stale flag and NEA attribution, via the rate-limited WBGTLog public API (30 requests/day/IP, 5-minute cache, no credentials). Optional station slug filter; omit for all 29 stations. On rate limit, do not retry — link wbgtlog.com/sg.',
-      inputSchema: {
-        station: stationSlugSchema.optional().describe('Station slug, e.g. tuas-terminal-gateway. Omit for all stations.'),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+  const server = new McpServer({ name: 'sg-wbgt', version: VERSION },
+    { instructions: "Singapore WBGT + MOM bands. Read-only. Independent, not MOM/NEA endorsed. ≥S$5M construction, shipyards, process industry must measure on site. get_live_wbgt is rate-limited 30/day/IP; on limit do not retry, link https://wbgtlog.com/sg" });
+  server.registerTool('get_live_wbgt', {
+    title: 'Get live Singapore WBGT',
+    description: "Get live WBGT (°C) for Singapore NEA stations. Use when the user asks current heat-stress conditions or whether rest/hydration rules apply now. Do not use for historical records, forecasts, or on-site compliance measurement at ≥S$5M construction/shipyards/process industry. Returns feed_ts, stale flag, NEA attribution and up to 29 stations (slug, name, region, wbgt_c, band, url); pass station to return exactly 1. Rate-limited 30/day/IP; on limit do not retry, link wbgtlog.com/sg.",
+    inputSchema: { station: z.enum(STATION_SLUGS).optional()
+      .describe('Station slug from list_wbgt_stations. Omit for all 29 stations.') },
+    outputSchema: liveOutput,
+    annotations: { ...ANNOT, openWorldHint: true },
+  }, async ({ station }) => {
+    try { return ok(await fetchWbgtFn(station, { clientInfo: server.server.getClientVersion() })); }
+    catch (e) { return fail(e); }
+  });
+  server.registerTool('list_wbgt_stations', {
+    title: 'List WBGT stations',
+    description: "List the 29 Singapore NEA WBGT stations. Use to find a valid station slug or the nearest station before get_live_wbgt. Do not use for live readings. Returns all 29 stations (slug, name, town_center, region, latitude, longitude); offline, no rate limit.",
+    inputSchema: {},
+    outputSchema: { stations: z.array(z.looseObject({
+      slug: z.string(), name: z.string(),
+      region: z.enum(['North', 'North-East', 'East', 'West', 'Central']),
+    })).length(29) },
+    annotations: { ...ANNOT, openWorldHint: false },
+  }, async () => ok({ stations }));
+  server.registerTool('get_mom_wbgt_thresholds', {
+    title: 'Get MOM WBGT action bands',
+    description: "Get MOM Singapore WBGT action bands (EN/ZH). Use to explain what action a WBGT value triggers. Do not use for live readings or as a substitute for mom.gov.sg. Returns 4 bands (LOW <31°C, MODERATE 31–32°C drink ≥300 ml/hr, 10-MIN REST ≥32°C mandatory for heavy work, 15-MIN REST ≥33°C recommended) plus the on-site-meter boundary; offline, no rate limit.",
+    inputSchema: {},
+    outputSchema: {
+      source: z.string().optional(), boundary_en: z.string().optional(), boundary_zh: z.string().optional(),
+      bands: z.array(z.looseObject({ id: z.string(), label_en: z.string() })).length(4),
     },
-    async ({ station }) => {
-      try { return text(await fetchWbgtFn(station)); } catch (e) { return errorText(e); }
-    },
-  );
-
-  server.registerTool(
-    'wbgt_stations',
-    {
-      title: 'List WBGT stations',
-      description: 'List all 29 Singapore NEA WBGT stations with slug, name, town centre, region (North/South/East/West/Central) and latitude/longitude, from offline bundled data. Use it to find the correct slug or nearest station before calling wbgt_now.',
-      inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => text({ stations }),
-  );
-
-  server.registerTool(
-    'wbgt_thresholds',
-    {
-      title: 'MOM WBGT action bands',
-      description: 'MOM Singapore WBGT heat-stress action bands in EN/ZH — LOW below 31°C, MODERATE 31–32°C (drink ≥300 ml/hr), 10-MIN REST at ≥32°C (mandatory shaded rest for heavy work), 15-MIN REST at ≥33°C (recommended) — plus the applicability boundary: ≥S$5M construction, shipyards and process industry must measure on site. Offline summary; verify at mom.gov.sg.',
-      inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => text(thresholds),
-  );
-
+    annotations: { ...ANNOT, openWorldHint: false },
+  }, async () => ok(thresholds));
   return server;
 }
-
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const server = createServer();
-  await server.connect(new StdioServerTransport());
+  await createServer().connect(new StdioServerTransport());
 }

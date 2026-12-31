@@ -34,8 +34,22 @@ export const wbgtResponseSchema = z.looseObject({
   stations: z.array(stationReadingSchema).max(64),
 });
 
+// UA attribution: package + sanitized MCP clientInfo (name/version
+// only, [A-Za-z0-9._-] kept, truncated). No X-* headers, no PII.
+export function sanitizeUaToken(value, max = 32) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[^A-Za-z0-9._-]/g, '-').replace(/-{2,}/g, '-')
+    .replace(/^[-._]+|[-._]+$/g, '').slice(0, max).replace(/[-._]+$/, '');
+}
+export function buildUserAgent(clientInfo) {
+  const name = sanitizeUaToken(clientInfo?.name);
+  const version = sanitizeUaToken(clientInfo?.version, 24);
+  const client = name ? ` ${name}${version ? `/${version}` : ''}` : '';
+  return `sg-wbgt-mcp/${VERSION}${client} (+https://wbgtlog.com/sg)`;
+}
+
 const cacheFile = () => process.env.WBGTLOG_CACHE_FILE
-  || path.join(os.tmpdir(), 'sg-wbgt-cli-cache.json');
+  || path.join(os.tmpdir(), 'sg-wbgt-mcp-cache.json');
 
 async function readBodyCapped(res) {
   const type = res.headers?.get?.('content-type') || '';
@@ -52,7 +66,7 @@ async function readBodyCapped(res) {
   return res.json().catch(() => ({}));
 }
 
-export async function fetchWbgt(station, { fetchFn = fetch, nowMs = Date.now(), timeoutMs = TIMEOUT_MS } = {}) {
+export async function fetchWbgt(station, { fetchFn = fetch, nowMs = Date.now(), timeoutMs = TIMEOUT_MS, clientInfo } = {}) {
   const slug = station === undefined ? undefined : stationSlugSchema.parse(station);
   const key = slug || 'all';
   try {
@@ -66,7 +80,7 @@ export async function fetchWbgt(station, { fetchFn = fetch, nowMs = Date.now(), 
   let res;
   try {
     res = await fetchFn(url, {
-      headers: { 'user-agent': `sg-wbgt-cli/${VERSION}`, accept: 'application/json' },
+      headers: { 'user-agent': buildUserAgent(clientInfo), accept: 'application/json' },
       signal: AbortSignal.timeout(timeoutMs),
       redirect: 'error',
     });
