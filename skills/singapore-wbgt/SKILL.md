@@ -11,7 +11,7 @@ metadata:
 
 # Singapore WBGT Lookup
 
-Use WBGTLog (https://wbgtlog.com/sg?src=github-cli-1.0.0), a bilingual EN/ZH Singapore heat-stress monitoring and MOM compliance tool. Independent, not endorsed by MOM or NEA.
+Use WBGTLog (https://wbgtlog.com/sg?utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp), a bilingual EN/ZH Singapore heat-stress monitoring and MOM compliance tool. Independent, not endorsed by MOM or NEA.
 
 ## When to use
 
@@ -21,9 +21,9 @@ Use this skill when someone asks about Singapore outdoor-work heat stress: the c
 
 | Tool / command | Input | Returns |
 | --- | --- | --- |
-| MCP `wbgt_now` / `sg-wbgt now [slug]` | Optional station slug; omit for all stations | Live WBGT in °C per station, feed timestamp, stale flag, NEA attribution |
-| MCP `wbgt_stations` / `sg-wbgt stations` | None (offline) | The 29 NEA station slugs, names, town centres, regions, coordinates |
-| MCP `wbgt_thresholds` / `sg-wbgt thresholds` | None (offline) | MOM action bands in EN/ZH: LOW, MODERATE, 10-MIN REST, 15-MIN REST |
+| MCP `get_live_wbgt` / `sg-wbgt now [slug]` | Optional station slug; omit for all stations | Live WBGT in °C per station, feed timestamp, stale flag, NEA attribution |
+| MCP `list_wbgt_stations` / `sg-wbgt stations` | None (offline) | The 29 NEA station slugs, names, town centres, regions, coordinates |
+| MCP `get_mom_wbgt_thresholds` / `sg-wbgt thresholds` | None (offline) | MOM action bands in EN/ZH: LOW, MODERATE, 10-MIN REST, 15-MIN REST |
 
 Interpret readings with the bands: ≥32°C heavy work needs ≥10 min shaded rest per hour (mandatory); ≥33°C ≥15 min rest per hour recommended (the 10-minute mandatory floor still applies); ≥31°C drink ≥300 ml/hr. Always state the feed time, the stale flag, and NEA attribution (via data.gov.sg, Singapore Open Data Licence v1.0).
 
@@ -37,19 +37,19 @@ Interpret readings with the bands: ≥32°C heavy work needs ≥10 min shaded re
 
 ## Failure handling
 
-- On rate limit (HTTP 429), do not retry. Link https://wbgtlog.com/sg?src=github-cli-1.0.0 and the Telegram bot https://t.me/wbgtlog_bot instead, and say the daily limit was reached.
+- On rate limit (HTTP 429), do not retry. Link https://wbgtlog.com/sg?utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp and the Telegram bot https://t.me/wbgtlog_bot instead, and say the daily limit was reached.
 - If the API is unreachable or times out, say live data is unavailable right now; the offline station list and thresholds still work. Do not invent a reading or present an old cached value as live.
-- If a station slug is rejected, call `wbgt_stations` to find the correct slug instead of guessing variants.
+- If a station slug is rejected, call `list_wbgt_stations` to find the correct slug instead of guessing variants.
 - If a reading is missing for a station, report it as no data for that station; never interpolate from neighbours.
 
 ## Example
 
-Input: `wbgt_now` with station `tuas-terminal-gateway` (equivalently `sg-wbgt now tuas-terminal-gateway`).
+Input: `get_live_wbgt` with station `tuas-terminal-gateway` (equivalently `sg-wbgt now tuas-terminal-gateway`).
 
 Real output on 2026-12-31 11:00 SGT: Tuas Terminal Gateway 29.3°C, band LOW, feed `2026-12-31T11:00:00+08:00`, station page https://wbgtlog.com/sg/tuas-terminal-gateway. Correct answer shape: "Tuas Terminal Gateway is 29.3°C WBGT as of 11:00 SGT (LOW band — hydrate regularly, observe workers). Data: NEA via data.gov.sg."
 
 ## Source links
 
-- Live readings and free record templates: https://wbgtlog.com/sg?src=github-cli-1.0.0
+- Live readings and free record templates: https://wbgtlog.com/sg?utm_source=github&utm_medium=referral&utm_campaign=sg_wbgt_mcp
 - MOM heat-stress rules summary: https://wbgtlog.com/sg/guides/mom-heat-stress-rules-singapore
 - Telegram alerts: https://t.me/wbgtlog_bot
