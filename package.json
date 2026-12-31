@@ -4,10 +4,52 @@
   "description": "Singapore WBGT live readings and MOM heat-stress thresholds via the WBGTLog public API. CLI + MCP server.",
   "type": "module",
   "license": "MIT",
-  "bin": { "sg-wbgt": "src/cli.mjs", "sg-wbgt-mcp": "src/mcp.mjs" },
-  "files": ["src", "data", "README.md", "AGENTS.md", "SKILL.md", "LICENSE"],
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=18" },
-  "keywords": ["wbgt", "singapore", "heat-stress", "mom", "mcp"],
-  "homepage": "https://wbgtlog.com/sg"
+  "bin": {
+    "sg-wbgt-cli": "src/cli.mjs",
+    "sg-wbgt": "src/cli.mjs",
+    "sg-wbgt-mcp": "src/mcp.mjs"
+  },
+  "files": [
+    "src",
+    "data",
+    "skills",
+    "plugin.json",
+    "mcp.json",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "audit": "npm audit --omit=dev"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "wbgt",
+    "singapore",
+    "heat-stress",
+    "mom",
+    "mcp",
+    "agent-skills",
+    "agent-plugins"
+  ],
+  "homepage": "https://wbgtlog.com/sg",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "author": {
+    "name": "WBGTLog",
+    "email": "hello@wbgtlog.com",
+    "url": "https://wbgtlog.com/sg"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wbgtlog/sg-wbgt-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wbgtlog/sg-wbgt-cli/issues"
+  }
 }

@@ -1,4 +1,11 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
-  "name": "sg-wbgt"
+  "name": "sg-wbgt",
+  "version": "0.1.0",
+  "description": "Singapore WBGT live readings and MOM heat-stress action bands via the rate-limited WBGTLog public API. Agent Skill + MCP server + CLI.",
+  "author": { "name": "WBGTLog", "email": "hello@wbgtlog.com", "url": "https://wbgtlog.com/sg" },
+  "homepage": "https://wbgtlog.com/sg",
+  "repository": "https://github.com/wbgtlog/sg-wbgt-cli",
+  "license": "MIT",
+  "keywords": ["wbgt", "singapore", "heat-stress", "mom", "mcp", "agent-skills"]
 }
