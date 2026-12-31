@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires the sg-wbgt MCP server or CLI (Node.js 18+) and network access to wbgtlog.com for live readings; station list and thresholds work offline.
 metadata:
   author: WBGTLog
-  version: "0.2.0"
+  version: "0.1.0"
   homepage: https://wbgtlog.com/sg
 ---
 
