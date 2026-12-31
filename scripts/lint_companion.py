@@ -134,6 +134,58 @@ def main():
         if not desc or len(desc.group(1)) < 40:
             err(f"{skill.relative_to(repo)}: description too short (state trigger + function)")
 
+    # 3b. agent-first content checks (2026-12-31): skill body sections,
+    # server.json, tool description substance, README region in first para
+    SKILL_SECTIONS = [
+        (r"(?i)quick reference|tool reference", "tool quick reference"),
+        (r"(?i)boundar|calibre|caliber|not guaranteed", "data calibre/boundaries"),
+        (r"(?i)on failure|failure handling|if .* fails", "failure handling"),
+        (r"(?i)^#+ .*example", "worked example"),
+    ]
+    for skill in sorted((repo / "skills").glob("*/SKILL.md")) if (repo / "skills").exists() else []:
+        body = re.sub(r"^---\n.*?\n---", "", skill.read_text(errors="ignore"), flags=re.S)
+        for pat, label in SKILL_SECTIONS:
+            if not re.search(pat, body, re.M):
+                err(f"{skill.relative_to(repo)}: missing required section: {label}")
+    sj = repo / "server.json"
+    if not sj.exists():
+        err("missing server.json (official MCP Registry manifest)")
+    else:
+        try:
+            sd = json.loads(sj.read_text())
+            if sd.get("version") != version:
+                err(f"server.json version {sd.get('version')!r} != package.json {version}")
+            if not re.fullmatch(r"[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+", sd.get("name", "")):
+                err("server.json name must be namespace/name (io.github.<brand>/<name>)")
+            if len(sd.get("description", "")) > 100:
+                err("server.json description exceeds 100 chars (registry limit)")
+            pkgs = sd.get("packages") or []
+            if pkgs and pkgs[0].get("version") not in (None, version):
+                err(f"server.json packages[0].version {pkgs[0].get('version')!r} != package.json {version}")
+            if pkg.get("mcpName") and sd.get("name") != pkg["mcpName"]:
+                err("server.json name != package.json mcpName (registry cross-check)")
+        except Exception as e:
+            err(f"server.json unparseable: {e}")
+    for src in sorted((repo / "src").rglob("*")) if (repo / "src").exists() else []:
+        if src.suffix not in (".js", ".mjs", ".ts"):
+            continue
+        text = src.read_text(errors="ignore")
+        descs = re.findall(r'\.tool\(\s*"[\w-]+"\s*,\s*"([^"]+)"', text)
+        descs += re.findall(r'description:\s*"([^"]+)"', text)
+        for d in descs:
+            if len(d) < 80:
+                err(f"{src.relative_to(repo)}: tool description too thin ({len(d)} chars, min 80; state concrete facts returned): {d[:60]!r}")
+    readme = repo / "README.md"
+    if readme.exists():
+        paras = [q.strip() for q in re.split(r"\n\s*\n", readme.read_text(errors="ignore")) if q.strip() and not q.strip().startswith("#")]
+        first = paras[0] if paras else ""
+        regions = ["singapore", "hong kong", "malaysia", "indonesia", "thailand",
+                   "vietnam", "philippines", "japan", "korea", "taiwan", "china",
+                   "india", "australia", "united states", "united kingdom", "europe"]
+        kws = [str(k).lower() for k in pkg.get("keywords", [])]
+        if not any(r in first.lower() for r in regions):
+            err("README.md first paragraph must state region in plain words (what/who/region)")
+
     # 4. banned public copy + secrets (text files outside test/node_modules)
     extra_banned, allow = [], []
     cfg = repo / ".companion-lint.txt"
