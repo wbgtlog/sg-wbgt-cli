@@ -98,6 +98,27 @@ def main():
     deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
     if any(str(v).startswith(("http", "git+", "file:")) for v in deps.values()):
         err("dependencies must come from npm registry only (no git/file/http deps)")
+    # supply-chain: no install-time code execution in our own package
+    for hook in ("preinstall", "install", "postinstall", "prepare"):
+        if hook in pkg.get("scripts", {}):
+            err(f"package.json scripts.{hook} banned (install-time execution = supply-chain risk)")
+    if len(deps) > 5:
+        warn(f"{len(deps)} direct dependencies: each is supply-chain surface, justify or trim")
+    # workflows: SHA-pin actions, least-privilege permissions, no pull_request_target
+    for wf in sorted((repo / ".github/workflows").glob("*.y*ml")) if (repo / ".github/workflows").exists() else []:
+        text = wf.read_text(errors="ignore")
+        rel = wf.relative_to(repo)
+        if "pull_request_target" in text:
+            err(f"{rel}: pull_request_target banned (runs untrusted PR code with secrets)")
+        if not re.search(r"^permissions:", text, re.M):
+            err(f"{rel}: missing top-level permissions block (least privilege, default contents: read)")
+        for m in re.finditer(r"uses:\s*([\w.-]+/[\w./-]+)@(\S+)", text):
+            if not re.fullmatch(r"[0-9a-f]{40}", m.group(2)):
+                err(f"{rel}: action {m.group(1)}@{m.group(2)} not pinned to full commit SHA (tag can be moved, tj-actions 2025)")
+        if re.search(r"curl[^\n]*\|\s*(sh|bash)", text):
+            err(f"{rel}: curl | shell banned")
+    if not (repo / ".github/dependabot.yml").exists():
+        warn("missing .github/dependabot.yml (npm + github-actions updates, with cooldown)")
 
     # 3. skill frontmatter
     for skill in sorted((repo / "skills").glob("*/SKILL.md")) if (repo / "skills").exists() else []:
