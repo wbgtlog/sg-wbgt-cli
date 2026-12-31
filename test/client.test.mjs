@@ -76,3 +76,18 @@ test('timeout surfaces as clear error', async () => {
   const fetchFn = async () => { const e = new Error('timed out'); e.name = 'TimeoutError'; throw e; };
   await assert.rejects(fetchWbgt('woodlands', { fetchFn, nowMs: 60_000_000 }), /timed out/);
 });
+
+test('UA attribution: sanitized clientInfo, fallback package only, no X headers', async () => {
+  const { buildUserAgent, sanitizeUaToken } = await import('../src/client.mjs');
+  assert.equal(buildUserAgent({ name: 'Claude Code', version: '1.2.3' }),
+    'sg-wbgt-mcp/0.1.0 Claude-Code/1.2.3 (+https://wbgtlog.com/sg)');
+  assert.equal(buildUserAgent(undefined), 'sg-wbgt-mcp/0.1.0 (+https://wbgtlog.com/sg)');
+  assert.equal(buildUserAgent({ name: '!!!', version: '1' }), 'sg-wbgt-mcp/0.1.0 (+https://wbgtlog.com/sg)');
+  assert.equal(buildUserAgent({ name: 'a/b\\c:d;e\r\nX-Evil: 1', version: 'v 1' }).includes('\n'), false);
+  assert.equal(sanitizeUaToken('x'.repeat(100)).length, 32);
+  let seen;
+  const fetchFn = async (url, opts) => { seen = opts.headers; return jsonRes(okBody); };
+  await fetchWbgt('jurong-east', { fetchFn, nowMs: 70_000_000, clientInfo: { name: 'Cursor', version: '0.50' } });
+  assert.equal(seen['user-agent'], 'sg-wbgt-mcp/0.1.0 Cursor/0.50 (+https://wbgtlog.com/sg)');
+  assert.deepEqual(Object.keys(seen).sort(), ['accept', 'user-agent']);
+});
