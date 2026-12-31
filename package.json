@@ -17,7 +17,8 @@
     "mcp.json",
     "README.md",
     "AGENTS.md",
-    "LICENSE"
+    "LICENSE",
+    "server.json"
   ],
   "scripts": {
     "test": "node --test",
@@ -51,5 +52,6 @@
   },
   "bugs": {
     "url": "https://github.com/wbgtlog/sg-wbgt-cli/issues"
-  }
+  },
+  "mcpName": "io.github.wbgtlog/sg-wbgt-cli"
 }

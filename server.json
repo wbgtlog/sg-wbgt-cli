@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "Live Singapore WBGT readings for 29 NEA stations plus MOM heat-stress rest and hydration bands.",
+  "name": "io.github.wbgtlog/sg-wbgt-cli",
+  "packages": [
+    {
+      "identifier": "@wbgtlog/sg-wbgt-cli",
+      "registryType": "npm",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.1.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/wbgtlog/sg-wbgt-cli"
+  },
+  "title": "Singapore WBGT (WBGTLog)",
+  "version": "0.1.0"
+}
