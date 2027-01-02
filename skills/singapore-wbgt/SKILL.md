@@ -46,7 +46,7 @@ Interpret readings with the bands: ≥32°C heavy work needs ≥10 min shaded re
 
 Input: `get_live_wbgt` with station `tuas-terminal-gateway` (equivalently `sg-wbgt now tuas-terminal-gateway`).
 
-Real output on 2026-12-31 11:00 SGT: Tuas Terminal Gateway 29.3°C, band LOW, feed `2026-12-31T11:00:00+08:00`, station page https://wbgtlog.com/sg/tuas-terminal-gateway. Correct answer shape: "Tuas Terminal Gateway is 29.3°C WBGT as of 11:00 SGT (LOW band — hydrate regularly, observe workers). Data: NEA via data.gov.sg."
+Real output on 2026-12-31 11:00 SGT: Tuas Terminal Gateway 29.3°C, band LOW, feed `2026-12-31T11:00:00+08:00`, station page https://wbgtlog.com/sg/stations/tuas-terminal-gateway. Correct answer shape: "Tuas Terminal Gateway is 29.3°C WBGT as of 11:00 SGT (LOW band — hydrate regularly, observe workers). Data: NEA via data.gov.sg."
 
 ## Source links
 
