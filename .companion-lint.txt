@@ -8,3 +8,5 @@ archive age
 collection interval
 15-minute
 15 minutes
+# Old station path (pre-2027-01-02): station pages live under /sg/stations/<slug>
+regex:wbgtlog\.com/(?:zh/)?sg/(?!stations(?:[/ ?#)\x27\x22]|$)|guides(?:[/ ?#)\x27\x22]|$)|templates(?:[/ ?#)\x27\x22]|$)|pricing(?:[/ ?#)\x27\x22]|$)|reports(?:[/ ?#)\x27\x22]|$)|resources(?:[/ ?#)\x27\x22]|$))[a-z0-9-]+
