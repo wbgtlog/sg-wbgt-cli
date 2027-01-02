@@ -36,8 +36,12 @@ npx -p @wbgtlog/sg-wbgt-mcp sg-wbgt thresholds          # offline MOM bands
 ```
 
 Tools: `get_live_wbgt` (live, optional validated station slug),
-`list_wbgt_stations` (offline), `get_mom_wbgt_thresholds` (offline). All tools
-are read-only.
+`list_wbgt_stations` (offline), `get_mom_wbgt_thresholds` (offline),
+`find_nearest_wbgt_station` (latitude+longitude, 6-digit `postal_code`, or
+free-text `address`; postal/address geocoded via OpenStreetMap Nominatim),
+`calculate_rest_breaks` (`wbgt_c` or station, work intensity, shift hours),
+`get_wbgt_history_summary` (station, `past_24h`/`past_7_days` peak summary).
+All tools are read-only.
 
 Remote MCP (no install, Streamable HTTP, stateless, read-only, no
 auth): `https://wbgtlog.com/mcp` — same tools and data; `get_live_wbgt`
