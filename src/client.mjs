@@ -104,3 +104,42 @@ export async function fetchWbgt(station, { fetchFn = fetch, nowMs = Date.now(), 
   } catch { /* cache best-effort */ }
   return parsed;
 }
+
+export const historySummarySchema = z.looseObject({
+  station: z.string().max(80),
+  window: z.enum(['past_24h', 'past_7_days']),
+  feed_ts: z.string().max(64),
+  peak_c: z.number().min(10).max(50).nullable(),
+  hours_gte_32: z.number().min(0).max(200),
+  hours_gte_33: z.number().min(0).max(200),
+});
+
+/** Past-24h/7-day peak summary via the WBGTLog public API (same
+ *  30/day/IP quota; summary only, no raw history). */
+export async function fetchHistorySummary(station, window = 'past_7_days',
+  { fetchFn = fetch, timeoutMs = TIMEOUT_MS, clientInfo } = {}) {
+  const slug = stationSlugSchema.parse(station);
+  if (!['past_24h', 'past_7_days'].includes(window))
+    throw new Error('window must be past_24h or past_7_days');
+  const url = `${API_BASE}/api/public/wbgt/history-summary?station=${encodeURIComponent(slug)}&window=${window}`;
+  let res;
+  try {
+    res = await fetchFn(url, {
+      headers: { 'user-agent': buildUserAgent(clientInfo), accept: 'application/json' },
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: 'error',
+    });
+  } catch (e) {
+    if (e?.name === 'TimeoutError' || e?.name === 'AbortError')
+      throw new Error(`WBGTLog API timed out after ${timeoutMs}ms. Station page: https://wbgtlog.com/sg/stations/${slug}`);
+    throw new Error(`WBGTLog API unreachable: ${String(e?.message || e).slice(0, 200)}`);
+  }
+  const body = await readBodyCapped(res);
+  if (res.status === 429)
+    throw new Error('Rate limited by WBGTLog public API (30/day/IP). Do not retry. Live readings: https://wbgtlog.com/sg');
+  if (!res.ok) {
+    const detail = typeof body?.error === 'string' ? body.error.slice(0, 200) : 'request failed';
+    throw new Error(`WBGTLog API ${res.status}: ${detail}`);
+  }
+  return historySummarySchema.parse(body);
+}
