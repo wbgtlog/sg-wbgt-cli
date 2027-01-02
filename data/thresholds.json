@@ -4,7 +4,7 @@
     { "id": "low", "min_c": null, "max_c_exclusive": 31, "label_en": "LOW", "label_zh": "低风险", "action_en": "Hydrate regularly; observe workers.", "action_zh": "常规补水；留意工人状态。" },
     { "id": "moderate", "min_c": 31, "max_c_exclusive": 32, "label_en": "MODERATE", "label_zh": "中风险", "action_en": "Drink at least 300 ml/hr; watch vulnerable workers.", "action_zh": "每小时至少饮水 300 ml；留意脆弱工人。" },
     { "id": "mandatory_rest", "min_c": 32, "max_c_exclusive": 33, "label_en": "10-MIN REST", "label_zh": "休息 10 分钟", "action_en": "Heavy physical work: at least 10 minutes shaded rest per hour (mandatory). Drink at least 300 ml/hr.", "action_zh": "重体力作业每小时至少阴凉休息 10 分钟（强制）。每小时至少饮水 300 ml。" },
-    { "id": "high", "min_c": 33, "max_c_exclusive": null, "label_en": "15-MIN REST", "label_zh": "休息 15 分钟", "action_en": "At least 15 minutes rest per hour recommended (10-minute mandatory floor still applies); consider redeploying vulnerable workers. Drink at least 300 ml/hr.", "action_zh": "建议每小时至少休息 15 分钟（10 分钟强制底线仍适用）；考虑调离脆弱工人。每小时至少饮水 300 ml。" }
+    { "id": "high", "min_c": 33, "max_c_exclusive": null, "label_en": "15-MIN REST", "label_zh": "休息 15 分钟", "action_en": "At least 15 minutes shaded rest per hour, longer as WBGT rises; redeploy vulnerable workers to non-outdoor work. Drink at least 300 ml/hr.", "action_zh": "每小时阴凉休息至少 15 分钟，WBGT 越高休息越长；脆弱工人调离户外作业。每小时至少饮水 300 ml。" }
   ],
   "boundary_en": "Workplaces permitted to reference the nearest NEA station may use these readings. Construction sites with contract sums of S$5 million or more, shipyards and the process industry must measure WBGT on site with a calibrated meter.",
   "boundary_zh": "获准参考最近 NEA 气象站的场所可使用这些读数。合同额 S$5M 及以上建筑工地、船厂和流程工业必须用经校准仪器现场测量。"
