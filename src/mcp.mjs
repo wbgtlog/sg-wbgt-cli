@@ -44,7 +44,7 @@ export function createServer({ fetchWbgtFn = fetchWbgt } = {}) {
   }, async () => ok({ stations }));
   server.registerTool('get_mom_wbgt_thresholds', {
     title: 'Get MOM WBGT action bands',
-    description: "Get MOM Singapore WBGT action bands (EN/ZH). Use to explain what action a WBGT value triggers. Do not use for live readings or as a substitute for mom.gov.sg. Returns 4 bands (LOW <31°C, MODERATE 31–32°C drink ≥300 ml/hr, 10-MIN REST ≥32°C mandatory for heavy work, 15-MIN REST ≥33°C recommended) plus the on-site-meter boundary; offline, no rate limit.",
+    description: "Get MOM Singapore WBGT action bands (EN/ZH). Use to explain what action a WBGT value triggers. Do not use for live readings or as a substitute for mom.gov.sg. Returns 4 bands (LOW <31°C, MODERATE 31–32°C drink ≥300 ml/hr, 10-MIN REST ≥32°C mandatory for heavy work, 15-MIN REST ≥33°C at least 15 min/hr, longer as WBGT rises) plus the on-site-meter boundary; offline, no rate limit.",
     inputSchema: {},
     outputSchema: {
       source: z.string().optional(), boundary_en: z.string().optional(), boundary_zh: z.string().optional(),
