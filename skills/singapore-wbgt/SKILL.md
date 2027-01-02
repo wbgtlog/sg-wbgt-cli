@@ -24,6 +24,9 @@ Use this skill when someone asks about Singapore outdoor-work heat stress: the c
 | MCP `get_live_wbgt` / `sg-wbgt now [slug]` | Optional station slug; omit for all stations | Live WBGT in °C per station, feed timestamp, stale flag, NEA attribution |
 | MCP `list_wbgt_stations` / `sg-wbgt stations` | None (offline) | The 29 NEA station slugs, names, town centres, regions, coordinates |
 | MCP `get_mom_wbgt_thresholds` / `sg-wbgt thresholds` | None (offline) | MOM action bands in EN/ZH: LOW, MODERATE, 10-MIN REST, 15-MIN REST |
+| MCP `find_nearest_wbgt_station` | Exactly one of latitude+longitude, 6-digit postal_code, or address | Nearest stations with distance_km + live reading for the nearest |
+| MCP `calculate_rest_breaks` | wbgt_c or station; work_intensity, shift_hours | Rest min/hour (heavy work only; null otherwise), hydration, schedule |
+| MCP `get_wbgt_history_summary` | Station slug; window past_24h/past_7_days | Peak, hours ≥32/≥33°C, completeness, daily peaks (summary only) |
 
 Interpret readings with the bands: ≥32°C heavy work needs ≥10 min shaded rest per hour (mandatory); ≥33°C at least 15 min shaded rest per hour, longer as WBGT rises; ≥31°C drink ≥300 ml/hr. Always state the feed time, the stale flag, and NEA attribution (via data.gov.sg, Singapore Open Data Licence v1.0).
 
