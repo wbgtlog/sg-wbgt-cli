@@ -30,7 +30,7 @@ jobs:
         run: node --test
       - name: Audit
         run: npm audit --omit=dev --audit-level=high
-      - name: MCP stdio smoke (initialize + tools/list, 3 tools)
+      - name: MCP stdio smoke (initialize + tools/list, 6 tools)
         run: |
           printf '%s\n%s\n%s\n' \
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"0.1.0"}}}' \
@@ -38,4 +38,4 @@ jobs:
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
             | timeout 15 node src/mcp.mjs > /tmp/smoke.out
           grep -q '"id":1' /tmp/smoke.out
-          test "$(grep -oE '"name":"(get_live_wbgt|list_wbgt_stations|get_mom_wbgt_thresholds)"' /tmp/smoke.out | wc -l)" -eq 3
+          test "$(grep -oE '"name":"(get_live_wbgt|list_wbgt_stations|get_mom_wbgt_thresholds|find_nearest_wbgt_station|calculate_rest_breaks|get_wbgt_history_summary)"' /tmp/smoke.out | wc -l)" -eq 6
