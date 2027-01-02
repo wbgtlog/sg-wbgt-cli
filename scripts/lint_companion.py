@@ -164,6 +164,12 @@ def main():
                 err(f"server.json packages[0].version {pkgs[0].get('version')!r} != package.json {version}")
             if pkg.get("mcpName") and sd.get("name") != pkg["mcpName"]:
                 err("server.json name != package.json mcpName (registry cross-check)")
+            # remote MCP standard (2026-12-31): every brand serves /mcp
+            remotes = sd.get("remotes") or []
+            if not any(r.get("type") == "streamable-http"
+                       and re.fullmatch(r"https://[^/]+/mcp", r.get("url", ""))
+                       for r in remotes if isinstance(r, dict)):
+                err('server.json remotes must include {type: "streamable-http", url: "https://<domain>/mcp"}')
         except Exception as e:
             err(f"server.json unparseable: {e}")
     for src in sorted((repo / "src").rglob("*")) if (repo / "src").exists() else []:
@@ -187,15 +193,18 @@ def main():
             err("README.md first paragraph must state region in plain words (what/who/region)")
 
     # 4. banned public copy + secrets (text files outside test/node_modules)
-    extra_banned, allow = [], []
+    extra_banned, allow, regex_banned = [], [], []
     cfg = repo / ".companion-lint.txt"
     if cfg.exists():
         for line in cfg.read_text().splitlines():
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            (allow if line.startswith("allow:") else extra_banned).append(
-                line[6:] if line.startswith("allow:") else line)
+            if line.startswith("regex:"):
+                regex_banned.append(line[6:])
+            else:
+                (allow if line.startswith("allow:") else extra_banned).append(
+                    line[6:] if line.startswith("allow:") else line)
     for p in sorted(repo.rglob("*")):
         if not p.is_file() or p.suffix not in TEXT_EXT:
             continue
@@ -214,6 +223,9 @@ def main():
                     if any(a in hit.group(0) for a in allow):
                         continue
                     err(f"{rel}: banned public copy ({label}): {hit.group(0)!r}")
+            for pat in regex_banned:
+                for hit in re.finditer(pat, text):
+                    err(f"{rel}: brand banned pattern ({pat}): {hit.group(0)!r}")
             for word in extra_banned:
                 if word.lower() in text.lower() and not any(a.lower() in word.lower() for a in allow):
                     err(f"{rel}: brand banned word present: {word!r}")
